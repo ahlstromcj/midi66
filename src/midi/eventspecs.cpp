@@ -704,6 +704,15 @@ string_to_midi_event (const std::string & line)
     return midi::event();
 }
 
+/**
+ *  TODO: Figure out adding multi-line data with a continuation character.
+ *
+ *  1.  Get the line in the original way.
+ *  2.  Break into multiple lines if needed, adding continuation lines.
+ *
+ *  New function in cfg66 strfunctions module.
+ */
+
 std::string
 midi_event_to_string (const midi::event & ev)
 {
@@ -910,6 +919,14 @@ midi_track_to_string (const midi::track & trk)
     for (const auto & ev : evlist)
     {
         std::string line { midi_event_to_string(ev) + "\n"};
+
+        /*
+         * TODO: If the line is longer than 72, break it in pieces
+         * using continuation characters.
+         *
+         * Do this with yet another cfg66 strfunction function.
+         */
+
         result += line;
     }
     return result;

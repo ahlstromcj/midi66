@@ -1,6 +1,6 @@
 NEWS for Midi66 0.2.0
 Chris Ahlstrom
-2024-04-15 to 2026-11-17
+2024-04-15 to 2026-11-25
 
 Version 0.2.0 is a heavy refactoring of the original code. Beware.
 This revision now works for ALSA and JACK MIDI and MIDI Clock I/O.
@@ -21,7 +21,8 @@ This revision now works for ALSA and JACK MIDI and MIDI Clock I/O.
 
 ### Fixed
 
-- None.
+- End of track not was written to transcript. This is an error in
+  event.cpp, where set\_meta\_status() was not called.
 
 ### Changed
 

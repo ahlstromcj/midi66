@@ -24,7 +24,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2015-07-24
- * \updates       2026-11-16
+ * \updates       2026-11-25
  * \license       GNU GPLv2 or above
  *
  *  A MIDI event (i.e. "track event") is encapsulated by the midi::event
@@ -1132,6 +1132,7 @@ event::append_meta_data
             m_message.push(metamsg);    /* push 0xFF                        */
             m_message.push(metaval);    /* push meta value 0x2F             */
             m_message.push(0);          /* there is no data i.e. 0 bytes    */
+            set_meta_status(metatype);  /* set channel to hold meta type    */
             return true;
         }
         else

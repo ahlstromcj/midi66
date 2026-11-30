@@ -24,7 +24,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2026-11-07
- * \updates       2026-11-23
+ * \updates       2026-11-29
  * \license       GNU GPLv2 or above
  *
  *  The format of text-based MIDI transcript file is as follows, and the
@@ -94,6 +94,18 @@ transcript::~transcript ()
     // empty body
 }
 
+/**
+ *  Read the lines from the *.transcript file to create the contents
+ *  of a sone (MIDI tune).
+ *
+ * Finalizing the track:
+ *
+ *      We finalize the track which installs the pointer in the song [tune()].
+ *      Note: it is imperative that we do not delete the pointer; it will be
+ *      installed into a container of shared pointers. We do null it out to
+ *      indicate it is processed.
+ */
+
 bool
 transcript::parse (const std::string & tag)
 {
@@ -140,21 +152,40 @@ transcript::parse (const std::string & tag)
         }
         if (result)
         {
-            int smffmt, trackct, ppq;
-            string_to_midi_header(lines()[base + 1], smffmt, trackct, ppq);
-            tune().set_song_header(smffmt, trackct, ppq);
-
             midi::track * trk { nullptr };              /* a raw pointer    */
             int trkcounter { 0 };                       /* 1st trk pending  */
             bool got_track { false };
-            for (const auto & eventline : lines())
+            bool had_continuation { false };            /* found a "\"?     */
+            std::string continuation_line;              /* accumulate lines */
+            std::string bareline;                       /* trimmed line     */
+            int smffmt, trackct, ppq;
+            string_to_midi_header(lines()[base + 1], smffmt, trackct, ppq);
+            tune().set_song_header(smffmt, trackct, ppq);
+            for (/*const*/ auto & eventline : lines())
             {
+                bool backslash { eventline.back() == '\\' };
+                if (backslash)
+                {
+                    (void) util::get_continuation_line(eventline, bareline);
+                    if (! had_continuation)
+                        continuation_line.clear();
+
+                    continuation_line += bareline;
+                    continuation_line += " ";
+                    had_continuation = true;
+                    continue;
+                }
+                else
+                {
+                    if (had_continuation)
+                    {
+                        continuation_line += bareline;
+                        eventline = continuation_line;
+                        had_continuation = false;
+                    }
+                }
                 if (util::starts_with(eventline, "MTrk"))
                 {
-                    /*
-                     * INVESTIGATE using song::new_track() instead.
-                     */
-
                     got_track = true;
                     trk = create_track();
                 }
@@ -182,12 +213,7 @@ transcript::parse (const std::string & tag)
                         if (ev.is_end_of_track())
                         {
                             /*
-                             * We finalize the track which installs the
-                             * pointer in the song [tune()]. Note: it is
-                             * imperative that we do not delete the pointer;
-                             * it will be installed into a container of
-                             * shared pointers. We do null it out to
-                             * indicate it is void.
+                             * See note in function banner.
                              */
 
                             if (finalize_track(trk, trkcounter))
@@ -238,6 +264,8 @@ transcript::write (bool eventsonly)
         lib66::tokenization trkevents { midi_track_to_lines(*trk) };
         for (const auto & line : trkevents)
             all_lines.push_back(line);
+
+        all_lines.push_back("\n");
     }
     all_lines.push_back("# vim: ft=sh\n");
 
@@ -310,7 +338,7 @@ write_midi_transcript (const std::string & transcriptfile, const song & s)
     return result;
 }
 
-#if defined USE_SUPPLEMENTAL_QRPNFRAME_CODE
+#if 0   // defined USE_SUPPLEMENTAL_QRPNFRAME_CODE
 
     midimacros m_macro_events;
 
