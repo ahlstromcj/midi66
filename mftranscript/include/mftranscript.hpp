@@ -26,7 +26,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2026-11-11
- * \updates       2026-11-25
+ * \updates       2026-12-01
  * \license       See above.
  *
  */
@@ -101,7 +101,8 @@ cfg::options::container s_app_options   /* std::map<string, spec>           */
             'o', cfg::options::kind::string, cfg::options::enabled,
             "", "", false, false,
             "Specifies the file name for output. If desired, the path "
-            "should be included.",
+            "should be included. By default, this is the path and file-name "
+            "base of the input.",
             false
         }
     },
@@ -137,7 +138,8 @@ const std::string s_help_intro
 {
     "The mftranscript program converts between MIDI files and the 'transcript'\n"
     "format. That format is a human-readable text representation akin to the \n"
-    "text formats of other such converts.\n"
+    "text formats of other such converters. Two modes are supported, one more\n"
+    "human readable than the other. Use --help to see the options.\n"
     "\n"
     "Usage:\n"
     "\n"

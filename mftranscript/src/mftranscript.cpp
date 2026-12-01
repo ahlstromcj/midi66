@@ -12,8 +12,8 @@
  *  details.
  *
  *  You should have received a copy of the GNU General Public License along
- *  with midi66; if not, write to the Free Software Foundation, Inc., 59 Temple
- *  Place, Suite 330, Boston, MA  02111-1307  USA
+ *  with midi66; if not, write to the Free Software Foundation, Inc., 59
+ *  Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
 /**
@@ -26,7 +26,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2026-11-11
- * \updates       2026-11-21
+ * \updates       2026-12-01
  * \license       See above.
  */
 
@@ -40,6 +40,7 @@
 #include "midi/file.hpp"                /* midi::file class                 */
 #include "midi/song.hpp"                /* midi::song class                 */
 #include "midi/transcript.hpp"          /* midi::transcript class           */
+#include "util/filecomparison.hpp"      /* util::compare...() functions     */
 #include "util/filefunctions.hpp"       /* util::file_extension()           */
 #include "util/msgfunctions.hpp"        /* util::investigate()              */
 #include "util/strfunctions.hpp"        /* util::string_to_int()            */
@@ -134,6 +135,7 @@ bool
 process_input_file
 (
     const std::string & infile,
+    bool testmode = false,
     bool verbose = false,
     const std::string & outfile = ""
 )
@@ -162,6 +164,67 @@ process_input_file
             result = convert_transcript_to_midi(infile, outputfile, verbose);
         else
             result = convert_midi_to_transcript(infile, outputfile, verbose);
+    }
+    if (result && testmode)
+    {
+        if (input_is_transcript)    /* convert MIDI file back to transcript */
+        {
+            std::string midifile { outputfile };
+            std::string script { "testmode.transcript" };
+            result = convert_midi_to_transcript(midifile, script, verbose);
+            if (result)
+            {
+                result = util::compare_line_files(infile, script);
+                if (result)
+                {
+                    util::status_message("Success!");
+                    util::file_delete(script);      /* no need to save this */
+                }
+                else
+                {
+                    util::error_message
+                    (
+                        "Failure, inspect and remove", script
+                    );
+                }
+            }
+            else
+            {
+                util::error_message
+                (
+                    "Converting MIDI to transcript failed", midifile
+                );
+            }
+        }
+        else
+        {
+            std::string midifile { "testmode.midi" };
+            std::string script { outputfile };
+            result = convert_transcript_to_midi(outputfile, midifile, verbose);
+            if (result)
+            {
+                result = util::compare_binary_files(midifile, infile);
+                if (result)
+                {
+                    util::status_message("Success!");
+                    util::file_delete(midifile);    /* no need to save this */
+                }
+                else
+                {
+                    util::error_message
+                    (
+                        "Failure, inspect and remove", midifile
+                    );
+                }
+            }
+            else
+            {
+                util::error_message
+                (
+                    "Converting transcript to MIDI failed", script
+                );
+            }
+        }
     }
     return result;
 }
@@ -229,18 +292,19 @@ main (int argc, char * argv [])
                     if (lastarg[0] != '-')    /* last arg is not an option  */
                     {
                         std::string outfile { optset.value("output-file") };
+                        bool testmode { false };    // TODO
                         if (outfile.empty())
                         {
                             success = process_input_file
                             (
-                                lastarg, clip.verbose()
+                                lastarg, testmode, clip.verbose()
                             );
                         }
                         else
                         {
                             success = process_input_file
                             (
-                                lastarg, clip.verbose(), outfile
+                                lastarg, testmode, clip.verbose(), outfile
                             );
                         }
                     }

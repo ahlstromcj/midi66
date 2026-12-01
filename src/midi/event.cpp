@@ -24,7 +24,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2015-07-24
- * \updates       2026-11-25
+ * \updates       2026-12-01
  * \license       GNU GPLv2 or above
  *
  *  A MIDI event (i.e. "track event") is encapsulated by the midi::event
@@ -1283,18 +1283,39 @@ event::rescale (midi::ppqn newppqn, midi::ppqn oldppqn)
  *  program change. So we make them equivalent, *and* we also change
  *  to using std::stable_sort() [slower] in eventlist.
  *
- * Note:
- *      We could add the channel number as part of the ranking. Sound?
+ * Notes:
  *
- * Order of events:
+ *      -   We could add the channel number as part of the ranking. Sound?
+ *      -   State-dependent sequences: Certain messages depend on preceding
+ *          events—such as bank select controllers (MSB/LSB) before a Program
+ *          Change, or a Channel Prefix (FF 20) meta event applying to
+ *          subsequent Meta/SysEx events. Arbitrarily reordering events at the
+ *          same tick can break state or timing.
+ *      -   Simultaneous events at the same tick: If two events share the exact
+ *          same tick, you might apply deterministic tie-breaking (for example,
+ *          processing Note Offs or controller/program changes before Note Ons)
+ *          depending on your synthesizer or editor needs.
  *
- *      -   Events not handled below.
+ *          In Seq66, we can have Note Ons and Note Off at the same
+ *          time as a SeqSpec, and they follow the SeqSpec. This seems
+ *          troubling if the Note Off (from an earlier Note On before
+ *          the SeqSpecs) is after the SeqSpec or SysEx. The Note Off
+ *          could be delayed significantly.
+ *
+ *          So we make the Note Off have higher priority than the
+ *          SysEx or Meta events. Note On and Note Off should never
+ *          occur at the same time for the same note.
+ *
+ * Order of events (when the timestamp is the same):
+ *
+ *      -   SysEx events.
+ *      -   Meta events except for end-of-track.
  *      -   Aftertouch, channel pressure, and pitchwheel.
  *      -   Control and program change.
  *      -   Note On (note value included).
  *      -   Note Off (note value included).
- *      -   SysEx events. Question: should SysEx come right after Meta?
- *          Give it priority.
+ *      -   Events not handled above in this list.
+ *      -   End-of-track Meta events.
  *
  * \return
  *      Returns the rank of the current status byte.
@@ -1306,11 +1327,14 @@ event::get_rank () const
     int result;
     if (is_sysex())
     {
-        result = 0x100;                     /* 0x3000 see Question above    */
+            result = 0x0100;                /* the lowqest number           */
     }
     else if (is_meta())
     {
-        result = 0x150;                     /* not 0x2500; see notes        */
+        if (is_end_of_track())
+            result = 0x1000;                /* the highest number           */
+        else
+            result = 0x0200;                /* not 0x2500; see notes        */
     }
     else
     {
@@ -1318,27 +1342,33 @@ event::get_rank () const
         midi::status s { to_status(eventcode) };
         switch (s)
         {
-            case midi::status::note_off:
-                result = 0x2000 + get_note();
+            case midi::status::program_change:
+                result = 0x0300;
+                break;
+
+            case midi::status::control_change:
+                result = 0x0400;
                 break;
 
             case midi::status::note_on:
-                result = 0x1000 + get_note();
+                result = 0x0500 + get_note();
+                break;
+
+            case midi::status::note_off:
+                result = 0x0600 + get_note();
                 break;
 
             case midi::status::aftertouch:
             case midi::status::channel_pressure:
-            case midi::status::pitch_wheel:
-                result = 0x0500;
+                result = 0x0700 + get_note();
                 break;
 
-            case midi::status::control_change:
-            case midi::status::program_change:
-                result = 0x0200;
+            case midi::status::pitch_wheel:
+                result = 0x0800;
                 break;
 
             default:
-                result = 0;
+                result = 0x0900;
                 break;
         }
     }

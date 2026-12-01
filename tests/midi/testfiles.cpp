@@ -24,7 +24,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2026-10-19
- * \updates       2026-10-19
+ * \updates       2026-12-01
  * \license       See above.
  *
  *      Provides a play test for reading and writing MIDI files.
@@ -63,7 +63,8 @@ const lib66::tokenization s_test_files
     "1Bar.midi",
     "simpleblast-ch1-8th-notes.midi",
     "simpleblast-ch1-8th-notes-960.midi",
-    "smoke.mid"
+    "smoke.mid",
+    "24stones.mid"
 };
 
 /**

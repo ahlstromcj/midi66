@@ -1,0 +1,20 @@
+%Midi66 Transcript
+%Style fancy
+
+MThd smf=1 tracks=2 ppqn=120
+
+MTrk bytes=25
+0 Meta TimeSig 4/4 cc=24 bb=8
+0 Meta KeySig key=0 mode=major
+0 Meta SetTempo bpm=100
+0 Meta EndOfTrack
+
+MTrk bytes=25
+0 Meta MidiPort 0
+0 CtrlChange chan=0 ctrl=101 level=0 # RPN_MSB
+1 CtrlChange chan=0 ctrl=100 level=0 # RPN_LSB
+2 CtrlChange chan=0 ctrl=6 level=24 # Data
+3 CtrlChange chan=0 ctrl=38 level=0 # DataFine
+3 Meta EndOfTrack
+
+# vim: ft=sh

@@ -27,7 +27,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2026-10-18
- * \updates       2026-11-11
+ * \updates       2026-11-30
  * \license       GNU GPLv2 or above
  *
  *  The song class holds all the data that can be read from a midi::file
@@ -128,11 +128,11 @@ private:
     midi::track::number m_track_high { midi::track::unassigned() };
 
     /**
-     *  If true (the default is false, the events in a track are sorted
-     *  when the track is installed.
+     *  If true (the default) the events in a track are sorted
+     *  when the track is installed. Call no_sort() to turn this off.
      */
 
-    bool m_sort_on_install { false };
+    bool m_sort_on_install { true };
 
     /**
      *  Holds the full length of the currently loaded song.
@@ -215,6 +215,11 @@ public:
     song & operator = (const song &) = default;
     song & operator = (song &&) = default;      /* ditto                    */
     virtual ~song ();
+
+    void no_sort ()
+    {
+        m_sort_on_install = false;
+    }
 
     const header & song_header () const
     {

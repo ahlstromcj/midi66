@@ -1,17 +1,19 @@
 TO DO for Midi66 0.2
 Chris Ahlstrom
-2019-11-11 to 2026-11-25
+2019-11-11 to 2026-12-01
 
 For version 0.2:
 
     -   Add more files to the mftranscript and spectest tests.
-    -   Allow continuation characters in SysEx and long meta messages
+    -   Make sure that continuation lines can be written and read.
 
 Fix:
 
     -   Fix mftranscript tests/data/midi/1Bar-export.mid. The issue
         is that it has two tracks, but the SeqSpec track is not counted
         in the MIDI header, so it equals 1.
+    -   Also make event sorting the default when installing a midi::track
+        in a midi::song. Use song::no_sort() to turn that off.
 
 Cannot duplicate:
 

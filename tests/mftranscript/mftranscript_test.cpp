@@ -26,7 +26,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2026-11-14
- * \updates       2026-11-23
+ * \updates       2026-12-01
  * \license       See above.
  */
 
@@ -112,7 +112,8 @@ const lib66::tokenization s_test_midi_list
     "1Bar.midi",
     "simpleblast-ch1-8th-notes-960.midi",
     "simpleblast-ch1-8th-notes.midi",
-    "smoke.mid"
+    "smoke.mid",
+    "24stones.mid"
 };
 
 /**

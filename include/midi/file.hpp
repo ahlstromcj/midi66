@@ -126,8 +126,13 @@ public:
 
 protected:
 
-    virtual midi::track * create_track ();
-    virtual bool finalize_track (midi::track * trk, int trkno);
+
+    /*
+     * Now done in the filebase class
+     *
+     *      virtual midi::track * create_track ();
+     *      virtual bool finalize_track (midi::track * trk, int trkno);
+     */
 
     void clear ()
     {

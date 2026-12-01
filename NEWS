@@ -1,13 +1,13 @@
 NEWS for Midi66 0.2.0
 Chris Ahlstrom
-2024-04-15 to 2026-11-25
+2024-04-15 to 2026-12-01
 
 Version 0.2.0 is a heavy refactoring of the original code. Beware.
 This revision now works for ALSA and JACK MIDI and MIDI Clock I/O.
 
 # Changelog
 
-## [0.2.0] - 2025-11-17
+## [0.2.0] - 2025-12-01
 
     This first version is meant to make meta events in a MIDI
     transcript even more human-readable.
@@ -18,11 +18,15 @@ This revision now works for ALSA and JACK MIDI and MIDI Clock I/O.
 
 - For meta events, we allow "KeySig" (for example), to be read/written
   instead of 0xFF 0xmm. That is, human readability is increased.
+  This has been applied to all event but SysEx, SeqSpec, and Control
+  changes.
 
 ### Fixed
 
-- End of track not was written to transcript. This is an error in
-  event.cpp, where set\_meta\_status() was not called.
+- End-of-track not was written to transcript. This is an error in
+  event.cpp, where set\_meta\_status() was not called. Also,
+  end-of-track events are guaranteed to be the last event in the
+  track.
 
 ### Changed
 

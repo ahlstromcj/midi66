@@ -530,6 +530,8 @@ file::parse_smf_1 ()
     return result;
 }
 
+#if 0   // moved to filebase class
+
 track *
 file::create_track ()
 {
@@ -568,6 +570,8 @@ file::finalize_track (track * trk, int trkno)
     }
     return result;
 }
+
+#endif      // 0
 
 /**
  * We want to write:

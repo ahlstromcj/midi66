@@ -18,7 +18,7 @@ MTrk bytes=76
 0 CtrlChange chan=0 ctrl=7 level=96 # Volume
 0 CtrlChange chan=0 ctrl=7 level=120 # Volume
 0 CtrlChange chan=0 ctrl=7 level=120 # Volume
-
+768 Meta EndOfTrack
 
 MTrk bytes=114
 0 Meta TrackName 'Perc 2'
@@ -42,6 +42,6 @@ MTrk bytes=114
 710 NoteOff chan=9 note=41 vel=0 # F2
 720 NoteOn chan=9 note=41 vel=80 # F2
 758 NoteOff chan=9 note=41 vel=0 # F2
-
+768 Meta EndOfTrack
 
 # vim: ft=sh
