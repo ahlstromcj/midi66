@@ -292,7 +292,14 @@ main (int argc, char * argv [])
                     if (lastarg[0] != '-')    /* last arg is not an option  */
                     {
                         std::string outfile { optset.value("output-file") };
-                        bool testmode { false };    // TODO
+                        bool testmode { optset.boolean_value("test-mode") };
+                        if (testmode)
+                        {
+                            std::cout <<
+                    "Test mode: will convert the file and test the conversion."
+                                << std::endl
+                                ;
+                        }
                         if (outfile.empty())
                         {
                             success = process_input_file

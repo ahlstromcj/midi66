@@ -128,6 +128,17 @@ cfg::options::container s_app_options   /* std::map<string, spec>           */
             false
         }
     },
+    {
+        "test-mode",
+        {
+            cfg::options::code_null, cfg::options::kind::boolean,
+            cfg::options::enabled,
+            "false", "false", false, false,
+            "Specifies to convert the specified file, then convert it back "
+            "under a temporary name, and check that it matches the original.",
+            false
+        }
+    }
 };
 
 /*

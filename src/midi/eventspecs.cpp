@@ -1841,7 +1841,6 @@ midi::pulse
 extract_meta_ex (const std::string & line, midi::bytes & bytedest)
 {
     midi::pulse result { -1 };
-    // midi::pulse resultcheck { -1 };
     lib66::tokenization tokens { util::tokenize(line) };
     std::size_t counter { 0 };
     bytedest.clear();

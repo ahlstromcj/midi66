@@ -24,7 +24,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2026-11-07
- * \updates       2026-11-29
+ * \updates       2026-12-02
  * \license       GNU GPLv2 or above
  *
  *  The format of text-based MIDI transcript file is as follows, and the
@@ -56,6 +56,12 @@
 #include "util/filefunctions.hpp"       /* util::file_read_lines(), etc     */
 #include "util/msgfunctions.hpp"        /* util::status_message(), etc      */
 #include "util/strfunctions.hpp"        /* util::starts_with(), etc         */
+
+/**
+ * EXPERIMENTAL
+ */
+
+#define MIDI66_USE_CONTINUATION_CHARACTER
 
 namespace midi
 {
@@ -179,7 +185,8 @@ transcript::parse (const std::string & tag)
                 {
                     if (had_continuation)
                     {
-                        continuation_line += bareline;
+                        // continuation_line += bareline;
+                        continuation_line += eventline;
                         eventline = continuation_line;
                         had_continuation = false;
                     }
@@ -263,8 +270,16 @@ transcript::write (bool eventsonly)
     {
         lib66::tokenization trkevents { midi_track_to_lines(*trk) };
         for (const auto & line : trkevents)
+        {
+#if defined MIDI66_USE_CONTINUATION_CHARACTER
+            lib66::tokenization continlines;
+            (void) util::make_continuation_lines(line, continlines);
+            for (const auto & el : continlines)
+                all_lines.push_back(el);
+#else
             all_lines.push_back(line);
-
+#endif
+        }
         all_lines.push_back("\n");
     }
     all_lines.push_back("# vim: ft=sh\n");
