@@ -1,6 +1,6 @@
 TO DO for Midi66 0.2
 Chris Ahlstrom
-2019-11-11 to 2026-12-01
+2019-11-11 to 2026-12-03
 
 For version 0.2:
 
@@ -14,6 +14,9 @@ Fix:
         in the MIDI header, so it equals 1.
     -   Also make event sorting the default when installing a midi::track
         in a midi::song. Use song::no_sort() to turn that off.
+    -   Installed mftranscript, added the "66" library paths to ldconfig,
+        ran "mftranscript --test-mode tmp/16-blank-patters.midi",
+        and it fails.
 
 Cannot duplicate:
 
