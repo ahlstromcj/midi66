@@ -27,7 +27,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2026-11-07
- * \updates       2026-11-16
+ * \updates       2026-12-07
  * \license       GNU GPLv2 or above
  *
  *  This version is very basic, and does not include any Seq66 features.
@@ -83,6 +83,21 @@ private:
      */
 
     int m_file_ppqn { 0 };
+
+#if defined MIDI66_HANDLE_RUNNING_STATUS
+
+    /**
+     *  If non-zero, indicates that we have a status message (i.e. a value
+     *  from 0x80 to 0xEF. The function midi::is_channel_msg() can be used
+     *  to test that. If set, saving either the MIDI file or the
+     *  "transcript" file has the option of omitting that status byte
+     *  upon writing. We can use this feature to apply testing to
+     *  files (like 24stones.mid) that have running status.
+     */
+
+    midi::byte m_running_status { 0 };
+
+#endif
 
     /**
      *  Error handling.
@@ -182,6 +197,29 @@ protected:
         m_file_ppqn = p;
     }
 
+#if defined MIDI66_HANDLE_RUNNING_STATUS
+
+    midi::byte running_status () const
+    {
+        return m_running_status;
+    }
+
+    bool in_running_status () const
+    {
+        return is_channel_msg(m_running_status);
+    }
+
+    void running_status (midi::byte b)
+    {
+        m_running_status = b;
+    }
+
+    void unset_running_status ()
+    {
+        m_running_status = 0;
+    }
+
+#endif      // defined MIDI66_HANDLE_RUNNING_STATUS
 
 };          // class filebase
 

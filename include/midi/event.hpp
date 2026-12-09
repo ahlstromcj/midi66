@@ -28,7 +28,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2015-07-24
- * \updates       2026-11-18
+ * \updates       2026-12-07
  * \license       GNU GPLv2 or above
  *
  *  This module also declares/defines the various constants, status-byte
@@ -56,7 +56,23 @@
 #include "midi/eventcodes.hpp"          /* event status bytes, free funcs   */
 #include "midi/message.hpp"             /* storage for any MIDI event       */
 
-#define MIDI66_STAZED_SELECT_EVENT_HANDLE
+/**
+ * A feature from Se66, not yet applicable here.
+ *
+ * #define MIDI66_STAZED_SELECT_EVENT_HANDLE
+ */
+
+/**
+ * EXPERIMENTAL.
+ *
+ *  This code is an attempt to preserve the running status that is used
+ *  in some MIDI files.
+ *
+ *  Running status reading is handled internally when reading a MIDI file
+ *  via the trackdata class.
+ */
+
+#undef MIDI66_HANDLE_RUNNING_STATUS
 
 namespace midi
 {
@@ -263,6 +279,19 @@ private:
     bool m_painted { false };
 
 #endif
+
+#if defined MIDI66_HANDLE_RUNNING_STATUS
+
+    /**
+     *  Indicates that the status byte came from a running status.
+     *  If true, then we can write this event without including the
+     *  status byte.
+     */
+
+    bool m_has_running_status { false };
+
+#endif
+
 
 public:
 
@@ -911,6 +940,20 @@ public:
     {
         return m_selected;
     }
+
+#if defined MIDI66_HANDLE_RUNNING_STATUS
+
+    bool has_running_status () const
+    {
+        return m_has_running_status;
+    }
+
+    void has_running_status (bool flag)
+    {
+        m_has_running_status = flag;
+    }
+
+#endif
 
     void transpose_note (int tn);
 

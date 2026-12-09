@@ -24,7 +24,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2015-07-24
- * \updates       2026-11-17
+ * \updates       2026-12-05
  * \license       GNU GPLv2 or above
  *
  *  A midi::file is file-header data plus the data in each of the tracks of
@@ -74,6 +74,23 @@
  *
  * Running status:
  *
+ *      • A transmitting device remembers the last non-Real-Time status byte
+ *        it sent. If the next message uses the same status byte, it can skip
+ *        sending that byte again.
+ *
+ *      • MIDI running status applies only to Channel Voice messages, which
+ *        have status byte values from 0x80 to 0xEF.
+ *
+ *      • Byte omission: Status bytes have their most significant bit (MSB) set
+ *        to 1 (0x80–0xFF), while data bytes have MSB 0 (0x00–0x7F). Because a
+ *        receiver can tell them apart, omitting a repeated Status byte lets
+ *        data bytes follow directly.
+ *
+ *      • Example (Note On on Channel 3, 0x92):
+ *
+ *      - Without running status: 92 3C 44 92 40 40 92 43 3E (9 bytes)
+ *      - With running status:    92 3C 44    40 40    43 3E (7 bytes)
+ *
  *      A recommended approach for a receiving device is to maintain its
  *      "running status buffer" as so:
  *
@@ -85,6 +102,10 @@
  *      -#  Nothing is done to the buffer when a RealTime Category message is
  *          received.
  *      -#  Any data bytes are ignored when the buffer is 0.
+ *
+ *      See http://midi.teragonaudio.com/tech/midispec/run.htm
+ *
+ *      Also see src/midi/transcript.cpp banner.
  *
  * Reading and Writing Tracks:
  *

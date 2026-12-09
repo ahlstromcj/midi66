@@ -24,13 +24,15 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2026-11-07
- * \updates       2026-12-02
+ * \updates       2026-12-04
  * \license       GNU GPLv2 or above
  *
  *  The format of text-based MIDI transcript file is as follows, and the
- *  "magic" line "Midi66TextTune" is checked for validity.
+ *  "magic" line "%Midi66 Transcript" is checked for validity. There are
+ *  two formats, called "plain" and "fancy":
  *
  *      %Midi66 Transcript
+ *      %Style plain
  *      MThd smf=1 tracks=1 ppqn=192
  *      MTrk bytes=76
  *      0 Meta 0xFF 0x03 0x09 0x54 0x65 0x6D 0x31 0x30 # Seq Name
@@ -41,10 +43,59 @@
  *      0 CtrlChange chan=0 ctrl=7 level=120 # Volume
  *      768 Meta 0xFF 0x2F 0x00 # End of Track
  *
- *      # vim: ft=sh
+ *      %Midi66 Transcript
+ *      %Style fancy
+ *      MThd smf=1 tracks=2 ppqn=192
+ *      MTrk bytes=161
+ *      0 Meta SeqNumber 0
+ *      0 Meta TrackName 'One Bar'
+ *      0 Meta TextEvent 'Just a simple example.'
+ *      0 Meta SetTempo bpm=80
+ *      0 Meta TimeSig 3/4 cc=24 bb=8
+ *      0 ProgChange chan=0 prog=35 # Fretless Bass
+ *      0 CtrlChange chan=0 ctrl=7 level=120 # Volume
+ *      0 NoteOn chan=1 note=64 vel=125 # E4
+ *      46 NoteOff chan=1 note=64 vel=100 # E4
+ *
+ *  Note that the formats of ProgChange and CtrlChange are the same
+ *  in both formats.
  *
  *  Blank lines and comments ("# etc.") are ignored, and newlines are
  *  stripped. See cfg66's util::file_read_lines() function.
+ *
+ *  Running status:
+ *
+ *      One issue is that older Seq66 ".midi" files do not count the last
+ *      "SeqSpec" track. Another issue seems to be with files that use running
+ *      status...  mftranscript changes these to normal events, adding the
+ *      status byte for each message.
+ *
+ *      For the reset.mid file: testmode.midi shows the b0 status byte
+ *      (**) four times, but reset.mid shows it one time in this clip:
+ *
+ *          00000057: b0  . **  00000057: b0  . **
+ *          00000058: 07  .     00000058: 07  .
+ *          00000059: 7f  .     00000059: 7f  .
+ *          0000005a: 00  .     0000005a: 00  .
+ *          0000005b: b0  . **  0000005b: 79  y
+ *          0000005c: 79  y     0000005c: 00  .
+ *          0000005d: 00  .     0000005d: 64  d
+ *          0000005e: 64  d     0000005e: 7b  {
+ *          0000005f: b0  . **  0000005f: 00  .
+ *          00000060: 7b  {     00000060: 64  d
+ *          00000061: 00  .     00000061: 00  .
+ *          00000062: 64  d     00000062: 00  .
+ *          00000063: b0  . **  00000063: 00  .
+ *          00000064: 00  .     00000064: ff  .
+ *          00000065: 00  .     00000065: 2f  /
+ *          00000066: 00  .     00000066: 00  .
+ *          00000067: ff  .
+ *          00000068: 2f  /
+ *          00000069: 00  .
+ *
+ *      See http://midi.teragonaudio.com/tech/midispec/run.htm
+ *
+ *      Also see src/midi/file.cpp banner.
  */
 
 #include <fstream>                      /* std::ifstream & std::ofstream    */

@@ -101,11 +101,6 @@ enum class status : midi::byte
     program_change      = 0xC0, // 0ppppppp (1-byte message)
     channel_pressure    = 0xD0, // 0vvvvvvv (1-byte; "global aftertouch")
     pitch_wheel         = 0xE0, // 0lllllll 0mmmmmmm (14-bits, center=0x2000)
-
-    /*
-     * real_time        = 0xF0, // all of the following, masked in parsing
-     */
-
     sysex               = 0xF0, // variable data and data size
     quarter_frame       = 0xF1, // System Common MIDI time code; 0nnnddd
     song_pos            = 0xF2, // 0lllllll 0mmmmmmm (14-bits)
@@ -115,6 +110,11 @@ enum class status : midi::byte
     tune_request        = 0xF6, // 0 data bytes (not tune_select)
     sysex_continue      = 0xF7, // redundant, see below TODO
     sysex_end           = 0xF7, // redundant, see below TODO
+
+    /*
+     * real_time        = 0xF8, // all of the following, masked in parsing
+     */
+
     clk_clock           = 0xF8, // real-time: 0 data bytes
     timing_tick         = 0xF9, // a MIDI timing tick
     clk_start           = 0xFA, // real-time: 0 data bytes
@@ -176,7 +176,7 @@ any_event (midi::byte b)
 inline bool
 is_channel_msg (midi::byte m)
 {
-    return m >= 0x80 && m < realtime;       /* between Note Off and 0xF0    */
+    return m >= 0x80 && m < 0xF0;   /* non-realtime, twixt Note Off & SysEx */
 }
 
 /**

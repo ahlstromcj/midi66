@@ -1603,10 +1603,13 @@ trackdata::parse_track
         {
             /*
              * For SysEx, the skip is undone. For meta events, the
-             * correct event type is obtained anyway.
+             * correct event type is obtained anyway. Is the
+             * is_realtime_msg() test correct?
              */
 
             skip(1);                                    /* to get to d0     */
+
+#if defined USE_OLD_CODE
             if (midi::is_system_common_msg(bstatus))    /* eventcodes.hpp   */
             {
                 runningstatus = 0;                      /* clear status     */
@@ -1617,6 +1620,16 @@ trackdata::parse_track
                 if (m_running_status_action == rsaction::recover)
                     last_runningstatus = bstatus;       /* EXPERIMENTAL     */
             }
+#else
+            if (is_channel_msg(bstatus))
+            {
+                runningstatus = bstatus;                /* log status       */
+                if (m_running_status_action == rsaction::recover)
+                    last_runningstatus = bstatus;       /* EXPERIMENTAL     */
+            }
+            else
+                runningstatus = 0;
+#endif
         }
         else
         {
@@ -1648,6 +1661,10 @@ trackdata::parse_track
 #endif
         e.set_timestamp(currenttime);
         e.set_status_keep_channel(bstatus);
+
+#if defined MIDI66_HANDLE_RUNNING_STATUS
+        e.has_running_status(runningstatus != 0);
+#endif
 
         midi::byte eventcode { midi::mask_status(bstatus) }; /* F0 mask     */
         midi::byte channel { midi::mask_channel(bstatus) };  /* 0F mask     */

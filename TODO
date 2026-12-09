@@ -16,7 +16,7 @@ Fix:
         in a midi::song. Use song::no_sort() to turn that off.
     -   Installed mftranscript, added the "66" library paths to ldconfig,
         ran "mftranscript --test-mode tmp/16-blank-patters.midi",
-        and it fails.
+        and it fails. Off the cuff,
 
 Cannot duplicate:
 

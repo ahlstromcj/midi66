@@ -27,7 +27,7 @@
  * \library       midi66
  * \author        Chris Ahlstrom
  * \date          2026-11-07
- * \updates       2026-11-19
+ * \updates       2026-12-05
  * \license       GNU GPLv2 or above
  *
  *  This version is very basic, and does not include any Seq66 features.
@@ -44,6 +44,8 @@ namespace midi
  *  This class handles the parsing and writing of MIDI files.  In addition to
  *  the standard MIDI tracks, it also handles some "private" or "proprietary"
  *  tracks specific to Seq24.  It does not, however, handle SYSEX events.
+ *
+ *  Also see the filebase module for functions supporting running status.
  */
 
 class transcript final : public midi::filebase
